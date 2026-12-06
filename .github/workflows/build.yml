@@ -1,0 +1,29 @@
+name: Build APK
+on:
+  workflow_dispatch:
+  push:
+    branches: [main, master]
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: unzip -q ColoriagePDF.zip
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+          build-root-directory: ColoriagePDF
+      - run: gradle assembleDebug --no-daemon
+        working-directory: ColoriagePDF
+      - name: Rename APK
+        run: |
+          mkdir -p out
+          cp ColoriagePDF/app/build/outputs/apk/debug/app-debug.apk "out/تلوين الصور v1.0.apk"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Talwin-APK
+          path: out/*.apk
